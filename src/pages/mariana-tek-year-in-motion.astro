@@ -1,6 +1,7 @@
 ---
 import CaseStudyLayout from '../layouts/CaseStudyLayout.astro';
 import Figure from '../components/Figure.astro';
+import StoriesSwitcher from '../components/StoriesSwitcher.astro';
 
 const metadata = [
   { label: 'Platform', values: ['Mobile (iOS & Android)'] },
@@ -99,12 +100,8 @@ const metrics = [
     <p>The experience needed to accommodate a wide range of personalized stats, milestones, and activity patterns while still feeling visually consistent across many fitness brands. Using After Effects and Lottie, I created a flexible motion system that could dynamically inject customer data and brand elements like colors and logos, making the recap feel native to each studio's app.</p>
   </div>
 
-  <!-- Full width white-label video -->
+  <!-- Full width white-label stories: tap through the recap, pick a studio to re-skin it -->
   <div class="content-block-full">
-    <Figure
-      videoSrc="/videos/yearinmotion_brands.webm"
-      alt="Three phones play the same Year in Motion animations in sync, each branded for a different studio and showing a different member's stats"
-      caption="The same animations had to work across 1,500+ brands, each with its own colours, logos and members' stats."
-    />
+    <StoriesSwitcher caption="The same animations had to work across 1,500+ brands, each with its own colours, logos and members' stats." />
   </div>
 </CaseStudyLayout>

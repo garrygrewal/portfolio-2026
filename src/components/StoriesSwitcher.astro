@@ -1,0 +1,416 @@
+---
+// Interactive white-label demo for the Year in Motion case study: the recap plays as Instagram-style stories (tap the
+// right side for the next stat, the left for the previous one, hold to pause), and picking a studio re-skins the story
+// at the same point. While in view it plays one studio's whole story, Intro to Summary, then hands off to the next
+// studio, until someone interacts. The first time it plays, tap rings show where Back and Next are; on desktop there are
+// arrow buttons beside the phone too. Shares the Rec switcher's stage, phone and pill styles (.white-label-*).
+interface Studio {
+  name: string;
+  slug: string;
+  color: string;
+  /** Optical size in the pills: BODYBAR's lockup is small for its height (wordmark over PILATES), Pvolve's wide caps
+   *  are heavy, Othership's descender and Tremble's mark make their wordmarks look small. */
+  logoScale?: number;
+}
+
+interface Props {
+  caption?: string;
+}
+
+const { caption } = Astro.props;
+
+const studios: Studio[] = [
+  { name: "Barry's", slug: 'barrys', color: '#CD011D' },
+  { name: 'BODYBAR Pilates', slug: 'bodybar', color: '#00BEBA', logoScale: 1.4 },
+  { name: 'barre3', slug: 'barre3', color: '#B35E34' },
+  { name: 'Pvolve', slug: 'pvolve', color: '#E2D7C6', logoScale: 0.8 },
+  { name: 'Othership', slug: 'othership', color: '#362135', logoScale: 1.15 },
+  { name: 'Spinco', slug: 'spinco', color: '#B6D9F2', logoScale: 0.85 },
+  { name: 'Tremble', slug: 'tremble', color: '#111111', logoScale: 1.1 }
+];
+
+// Every stat in play order: its clip length in seconds and the moment reduced motion shows as a still. The Summary is an
+// image the story holds on.
+const stats = [
+  { id: 'intro', label: 'Intro', duration: 9.333, still: 5.8 },
+  { id: 'classes', label: 'Classes completed', duration: 13, still: 8.3 },
+  { id: 'minutes', label: 'Minutes in class', duration: 13, still: 8 },
+  { id: 'topinstructors', label: 'Top instructors', duration: 13.966, still: 9 },
+  { id: 'month', label: 'Most active month', duration: 20.2, still: 16.5 },
+  { id: 'daytime', label: 'Most active day & time', duration: 14.833, still: 6.6 },
+  { id: 'weekstreak', label: 'Week streak', duration: 10, still: 6 },
+  { id: 'challenges', label: 'Recent challenge', duration: 12, still: 7 },
+  { id: 'outro', label: 'Outro', duration: 10, still: 3 },
+  { id: 'summary', label: 'Summary', duration: 6 }
+];
+---
+
+<figure class="figure white-label stories" data-stories data-stats={JSON.stringify(stats)} style={`--brand: ${studios[0].color}`}>
+  <div class="white-label-stage">
+    <div class="stories-deck">
+      <button type="button" class="stories-step stories-step--prev" data-stories-step="-1" aria-label="Previous stat">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="white-label-phone stories-phone">
+        <div
+          class="white-label-screen stories-screen"
+          tabindex="0"
+          role="group"
+          aria-roledescription="story"
+          aria-label={`Year in Motion for ${studios[0].name}: ${stats[0].label}, 1 of ${stats.length}. Left and right arrows move between stats, space pauses.`}
+        >
+          {studios.map((studio, i) => (
+            <div class="stories-layer" style={`z-index: ${i === 0 ? 1 : 0}`} aria-hidden="true">
+              <video class="stories-clip" data-slug={studio.slug} muted playsinline preload="none"></video>
+              <img src={`/images/yim-stories/summary-${studio.slug}.webp`} alt="" class="stories-summary" loading="lazy" decoding="async" hidden />
+            </div>
+          ))}
+          <div class="stories-bars" aria-hidden="true">
+            {stats.map(() => <span class="stories-bar"><i></i></span>)}
+          </div>
+          <div class="stories-coach" aria-hidden="true">
+            <span class="stories-tap stories-tap--back"><span class="stories-tap-ring"></span>Back</span>
+            <span class="stories-tap stories-tap--next"><span class="stories-tap-ring"></span>Next</span>
+          </div>
+          <span class="stories-paused" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="18" height="18"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <img src="/images/rec-whitelabel/iphone-17-pro-silver.webp" alt="" class="white-label-bezel" />
+      </div>
+      <button type="button" class="stories-step stories-step--next" data-stories-step="1" aria-label="Next stat">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <p class="white-label-hint">Tap a studio to make it theirs</p>
+
+    <div class="white-label-cities" role="group" aria-label="Choose a studio">
+      {studios.map((studio, i) => (
+        <button
+          type="button"
+          class="white-label-city"
+          data-stories-studio={i}
+          data-color={studio.color}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          aria-label={studio.name}
+        >
+          <img
+            src={`/images/yim-stories/${studio.slug}-logo.webp`}
+            alt=""
+            class="white-label-logo"
+            style={studio.logoScale ? `--logo-scale: ${studio.logoScale}` : undefined}
+          />
+          <span class="white-label-progress" aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-stories-status></p>
+  </div>
+  {caption && <figcaption class="figure-caption">{caption}</figcaption>}
+</figure>
+
+<script>
+  interface Stat {
+    id: string;
+    label: string;
+    duration: number;
+    still?: number;
+  }
+
+  const HOLD_MS = 220;
+  const WIPE_MS = 900;
+  const COACH_DELAY_MS = 1200;
+  const COACH_MS = 3600;
+
+  document.querySelectorAll<HTMLElement>('[data-stories]').forEach((root) => {
+    const stats: Stat[] = JSON.parse(root.dataset.stats!);
+    const screen = root.querySelector<HTMLElement>('.stories-screen')!;
+    const layers = Array.from(root.querySelectorAll<HTMLElement>('.stories-layer'));
+    const clips = layers.map((layer) => layer.querySelector('video')!);
+    const summaries = layers.map((layer) => layer.querySelector('img')!);
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('.stories-bar i'));
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stories-studio]'));
+    const fills = pills.map((pill) => pill.querySelector<HTMLElement>('.white-label-progress')!);
+    const strip = pills[0].parentElement!;
+    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stories-step]'));
+    const status = root.querySelector<HTMLElement>('[data-stories-status]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const runLength = stats.reduce((sum, stat) => sum + stat.duration, 0);
+    const startOf = (k: number) => stats.slice(0, k).reduce((sum, stat) => sum + stat.duration, 0);
+
+    let studio = 0;
+    let seg = 0;
+    let topZ = 1;
+    let leaving = -1;
+    let loaded = false;
+    let inView = false;
+    let userTookOver = false;
+    let held = false;
+    let userPaused = false;
+    // The Summary has no clip to keep time, so it runs on its own clock (ms).
+    let stillStart = 0;
+    let stillElapsed = 0;
+    let raf = 0;
+    let coached = false;
+    let coachTimer: number | undefined;
+
+    const isStill = (k: number) => stats[k].id === 'summary';
+    const playing = () => loaded && inView && !held && !userPaused && !reduced.matches && !document.hidden;
+    const elapsed = () =>
+      isStill(seg) ? (stillElapsed + (stillStart ? performance.now() - stillStart : 0)) / 1000 : clips[studio].currentTime;
+    const lengthOf = (k: number) => (isStill(k) ? stats[k].duration : clips[studio].duration || stats[k].duration);
+
+    const loadLayer = (i: number, k: number) => {
+      const clip = clips[i];
+      const still = isStill(k);
+      summaries[i].hidden = !still;
+      clip.hidden = still;
+      if (still) {
+        clip.pause();
+        return;
+      }
+      const src = `/videos/yim-stories/${stats[k].id}-${clip.dataset.slug}.webm`;
+      // Only the playing studio buffers its clip; the others fetch just enough to jump in when picked
+      clip.preload = i === studio ? 'auto' : 'metadata';
+      if (!clip.src.endsWith(src)) clip.src = src;
+      clip.currentTime = reduced.matches ? stats[k].still ?? 0 : 0;
+    };
+
+    const draw = () => {
+      const frac = reduced.matches ? 1 : Math.min(1, elapsed() / lengthOf(seg));
+      bars.forEach((bar, k) => {
+        bar.style.transform = `scaleX(${k < seg ? 1 : k === seg ? frac : 0})`;
+      });
+      // The active pill fills across the studio's whole story, then the next studio takes over
+      const run = root.classList.contains('is-cycling') ? (startOf(seg) + elapsed()) / runLength : 0;
+      fills.forEach((fill, i) => {
+        fill.style.transform = `scaleX(${i === studio ? Math.min(1, run) : 0})`;
+      });
+    };
+
+    const tick = () => {
+      draw();
+      if (isStill(seg) && elapsed() >= stats[seg].duration) advance();
+      else raf = requestAnimationFrame(tick);
+    };
+
+    const sync = () => {
+      const on = playing();
+      clips.forEach((clip, i) => {
+        if (i === studio && on && !isStill(seg)) clip.play().catch(() => {});
+        else if (i !== leaving) clip.pause();
+      });
+      if (isStill(seg) && on && !stillStart) stillStart = performance.now();
+      if (stillStart && (!on || !isStill(seg))) {
+        stillElapsed += performance.now() - stillStart;
+        stillStart = 0;
+      }
+      root.classList.toggle('is-cycling', on && !userTookOver);
+      screen.classList.toggle('is-held', held);
+      screen.classList.toggle('is-paused', userPaused);
+      cancelAnimationFrame(raf);
+      if (on) raf = requestAnimationFrame(tick);
+      else draw();
+    };
+
+    const describe = (announce: boolean) => {
+      const name = pills[studio].getAttribute('aria-label');
+      const where = `${stats[seg].label}, ${seg + 1} of ${stats.length}`;
+      screen.setAttribute(
+        'aria-label',
+        `Year in Motion for ${name}: ${where}. Left and right arrows move between stats, space pauses.`
+      );
+      if (announce) status.textContent = `${name}: ${where}`;
+    };
+
+    const go = (k: number, announce = false) => {
+      seg = k;
+      stillStart = 0;
+      stillElapsed = 0;
+      layers.forEach((_, i) => {
+        if (i !== leaving) loadLayer(i, k);
+      });
+      // Warm the Summary images up while the Outro plays, so the last story doesn't open blank
+      if (stats[k + 1] && isStill(k + 1)) summaries.forEach((img) => (img.loading = 'eager'));
+      describe(announce);
+      sync();
+    };
+
+    const setStudio = (next: number, restart = false, announce = false) => {
+      if (next === studio && !restart) return;
+      const prev = studio;
+      const t = isStill(seg) || restart ? 0 : clips[prev].currentTime;
+      leaving = prev;
+      studio = next;
+      if (restart) go(0, announce);
+      else {
+        // Same story, same moment: the new studio's clip jumps to where the old one is
+        clips[next].preload = 'auto';
+        if (!isStill(seg)) clips[next].currentTime = reduced.matches ? stats[seg].still ?? 0 : t;
+        describe(announce);
+        sync();
+      }
+
+      const layer = layers[next];
+      const clip = clips[next];
+      let revealed = false;
+      const reveal = () => {
+        if (revealed) return;
+        revealed = true;
+        layer.style.zIndex = String(++topZ);
+        const wipe = reduced.matches
+          ? layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease' })
+          : // The new brand pours in from the top of the screen, like the Rec switcher
+            layer.animate([{ clipPath: 'circle(0% at 50% 0%)' }, { clipPath: 'circle(150% at 50% 0%)' }], {
+              duration: WIPE_MS,
+              easing: 'cubic-bezier(0.65, 0, 0.35, 1)'
+            });
+        wipe.finished.then(() => {
+          if (leaving !== prev) return;
+          leaving = -1;
+          if (prev !== studio) loadLayer(prev, seg);
+          sync();
+        });
+      };
+      // Wait for the frame to be there before it wipes in, but never hold the wipe up for long
+      if (isStill(seg) || clip.readyState >= 2) reveal();
+      else {
+        clip.addEventListener('seeked', reveal, { once: true });
+        clip.addEventListener('loadeddata', reveal, { once: true });
+        window.setTimeout(reveal, 1200);
+      }
+
+      pills.forEach((pill, i) => pill.setAttribute('aria-pressed', String(i === next)));
+      root.style.setProperty('--brand', pills[next].dataset.color!);
+      // On phones the pills are a swipeable row: bring the new studio to its middle
+      if (strip.scrollWidth > strip.clientWidth) {
+        const box = strip.getBoundingClientRect();
+        const pill = pills[next].getBoundingClientRect();
+        strip.scrollTo({
+          left: strip.scrollLeft + pill.left - box.left - (box.width - pill.width) / 2,
+          behavior: reduced.matches ? 'auto' : 'smooth'
+        });
+      }
+    };
+
+    const advance = (announce = false) => {
+      if (seg < stats.length - 1) return go(seg + 1, announce);
+      // The end of the story: the next studio takes over, or the story starts again once someone has taken over
+      if (userTookOver) go(0, announce);
+      else setStudio((studio + 1) % pills.length, true);
+    };
+
+    const back = () => go(Math.max(0, seg - 1), true);
+
+    // The tap hint: once, the first time the story plays in view, and gone as soon as someone interacts
+    const hideCoach = () => {
+      window.clearTimeout(coachTimer);
+      screen.classList.remove('is-coaching');
+    };
+    const scheduleCoach = () => {
+      window.clearTimeout(coachTimer);
+      if (coached || userTookOver || !inView) return;
+      coachTimer = window.setTimeout(() => {
+        coached = true;
+        screen.classList.add('is-coaching');
+        coachTimer = window.setTimeout(hideCoach, COACH_MS);
+      }, COACH_DELAY_MS);
+    };
+
+    const takeOver = () => {
+      userTookOver = true;
+      coached = true;
+      hideCoach();
+      root.classList.remove('is-cycling');
+    };
+
+    clips.forEach((clip, i) => {
+      clip.addEventListener('ended', () => {
+        if (i === studio && !isStill(seg)) advance();
+      });
+    });
+
+    // Tap the left third to go back, anywhere else to go forward; press and hold to pause
+    let holdTimer: number | undefined;
+    let pressed = false;
+    screen.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      takeOver();
+      pressed = true;
+      screen.setPointerCapture(event.pointerId);
+      holdTimer = window.setTimeout(() => {
+        held = true;
+        sync();
+      }, HOLD_MS);
+    });
+    screen.addEventListener('pointerup', (event) => {
+      if (!pressed) return;
+      pressed = false;
+      window.clearTimeout(holdTimer);
+      if (held) {
+        held = false;
+        sync();
+        return;
+      }
+      const box = screen.getBoundingClientRect();
+      if (event.clientX - box.left < box.width / 3) back();
+      else advance(true);
+    });
+    screen.addEventListener('pointercancel', () => {
+      pressed = false;
+      window.clearTimeout(holdTimer);
+      held = false;
+      sync();
+    });
+    screen.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    screen.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') advance(true);
+      else if (event.key === 'ArrowLeft') back();
+      else if (event.key === ' ') {
+        userPaused = !userPaused;
+        status.textContent = userPaused ? 'Paused' : 'Playing';
+        sync();
+      } else return;
+      event.preventDefault();
+      takeOver();
+    });
+
+    steps.forEach((step) => {
+      step.addEventListener('click', () => {
+        takeOver();
+        if (step.dataset.storiesStep === '-1') back();
+        else advance(true);
+      });
+    });
+
+    pills.forEach((pill, i) => {
+      pill.addEventListener('click', () => {
+        takeOver();
+        setStudio(i, false, true);
+      });
+    });
+
+    // Load the first story as the phone nears the viewport, and play only while it's mostly in view
+    new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || loaded) return;
+        loaded = true;
+        go(0);
+      },
+      { rootMargin: '800px 0px' }
+    ).observe(root);
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (!screen.classList.contains('is-coaching')) scheduleCoach();
+        sync();
+      },
+      { threshold: 0.5 }
+    ).observe(root);
+
+    document.addEventListener('visibilitychange', sync);
+  });
+</script>
