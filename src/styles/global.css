@@ -1598,17 +1598,30 @@ html.project-transition .explorations-copy {
   margin-bottom: var(--space-224);
 }
 
+/* Phone videos in play order: 3 per row, 5 per row on desktop. Rows wrap centred, so a short last row sits in the middle. */
 .content-block-videos-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-48);
-  max-width: 80%;
+  --cols: 3;
+  --col-gap: var(--space-16);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-32) var(--col-gap);
   margin: 0 auto;
 }
 
-@media (min-width: 768px) {
+.content-block-videos-grid > * {
+  width: calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols));
+}
+
+.content-block-videos-grid .figure-caption {
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
   .content-block-videos-grid {
-    grid-template-columns: repeat(4, 1fr);
+    --cols: 5;
+    --col-gap: var(--space-24);
+    gap: var(--space-48) var(--col-gap);
   }
 }
 
@@ -3632,5 +3645,284 @@ html.project-transition .explorations-copy {
   .booking-hint {
     margin-top: var(--space-24);
     font-size: 16px;
+  }
+}
+
+/* Year in Motion Stories switcher: the Rec switcher's stage, phone and pills (.white-label-*), with the recap playing
+   as tappable stories on the screen */
+.stories .white-label-phone {
+  /* No appearance toggle above the phone, so it can be a little taller than Rec's */
+  width: clamp(230px, calc((100svh - 300px) * 0.489), 320px);
+}
+
+.stories-phone:has(.stories-screen:focus-visible) {
+  outline: 2px solid var(--color-link);
+  outline-offset: 6px;
+  border-radius: 15% / 7.3%;
+}
+
+.stories-screen {
+  container-type: size;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stories-layer {
+  position: absolute;
+  inset: 0;
+  background: #1c1b22;
+}
+
+.stories-clip,
+.stories-summary {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.stories-clip[hidden],
+.stories-summary[hidden] {
+  display: none;
+}
+
+/* The app's progress bars, in the capture's geometry (pt of the 402 x 874 screen, as % of its height), below the
+   status bar and clear of the Dynamic Island */
+.stories-bars {
+  position: absolute;
+  top: 6.65cqh;
+  left: 1.88cqh;
+  right: 1.88cqh;
+  z-index: 10000;
+  display: flex;
+  gap: 0.49cqh;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.stories-bar {
+  flex: 1;
+  height: max(2px, 0.37cqh);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+.stories-bar i {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Holding hides the chrome, as Instagram does */
+.stories-screen.is-held .stories-bars {
+  opacity: 0;
+}
+
+.stories-paused {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.stories-screen.is-paused .stories-paused {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* First-play hint: the screen dims and two tap rings mark the Back (left third) and Next zones */
+.stories-coach {
+  position: absolute;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.stories-screen.is-coaching .stories-coach {
+  opacity: 1;
+}
+
+.stories-tap {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.stories-tap--back {
+  left: 16.667%;
+}
+
+.stories-tap--next {
+  left: 66.667%;
+}
+
+.stories-tap-ring {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+}
+
+/* A fingertip in the ring, and a ripple off it, like a tap */
+.stories-tap-ring::before,
+.stories-tap-ring::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.stories-tap-ring::before {
+  inset: 12px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.stories-tap-ring::after {
+  inset: -2px;
+  border: 2px solid #ffffff;
+  opacity: 0;
+}
+
+.stories-screen.is-coaching .stories-tap-ring::after {
+  animation: stories-tap 1.2s cubic-bezier(0.2, 0.6, 0.3, 1) 0.3s 3;
+}
+
+.stories-screen.is-coaching .stories-tap--next .stories-tap-ring::after {
+  animation-delay: 0.9s;
+}
+
+@keyframes stories-tap {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stories-screen.is-coaching .stories-tap-ring::after {
+    animation: none;
+  }
+}
+
+/* Desktop: arrow buttons either side of the phone, as on Instagram's web stories */
+.stories-deck {
+  position: relative;
+}
+
+.stories-step {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--wl-line);
+  border-radius: 50%;
+  background: var(--wl-wash);
+  color: var(--wl-ink);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stories-step--prev {
+  right: calc(100% + var(--space-32));
+}
+
+.stories-step--next {
+  left: calc(100% + var(--space-32));
+}
+
+.stories-step:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.stories-step:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.stories .white-label-logo {
+  height: calc(28px * var(--logo-scale, 1));
+}
+
+.stories.is-cycling .white-label-city[aria-pressed='true'] .white-label-progress {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .stories .white-label-phone {
+    width: 250px;
+  }
+
+  /* No room beside the phone: the tap hint carries it */
+  .stories-step {
+    display: none;
+  }
+
+  /* Seven studios don't fit across a phone: one row that swipes, fading out at the stage's edges */
+  .stories .white-label-cities {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    align-self: stretch;
+    margin: 0 calc(-1 * var(--space-16));
+    padding: var(--space-4) var(--space-16);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 var(--space-16), #000 calc(100% - var(--space-16)), transparent);
+  }
+
+  .stories .white-label-cities::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stories .white-label-city {
+    flex: none;
+    scroll-snap-align: center;
+  }
+
+  .stories .white-label-city {
+    height: 40px;
+    padding: 0 var(--space-8);
+  }
+
+  .stories .white-label-logo {
+    height: calc(18px * var(--logo-scale, 1));
   }
 }

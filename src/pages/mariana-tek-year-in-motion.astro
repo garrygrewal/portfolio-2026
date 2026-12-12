@@ -1,6 +1,7 @@
 ---
 import CaseStudyLayout from '../layouts/CaseStudyLayout.astro';
 import Figure from '../components/Figure.astro';
+import StoriesSwitcher from '../components/StoriesSwitcher.astro';
 
 const metadata = [
   { label: 'Platform', values: ['Mobile (iOS & Android)'] },
@@ -17,8 +18,9 @@ const metrics = [
 <CaseStudyLayout
   title="Mariana Tek Year In Motion"
   description="A personalised end-of-year recap that highlights users' fitness journey."
-  heroImageSrc="/images/yearinmotion_hero.webp"
-  heroImageAlt="Case Study Two Hero"
+  heroVideo={{ webm: "/videos/yearinmotion_tile.webm", mp4: "/videos/yearinmotion_tile.mp4" }}
+  heroPoster="/images/yearinmotion-poster.webp"
+  heroImageAlt="Year in Motion's stat animations playing for one studio, then the same animation re-branded for seven studios"
   projectMedia="year-in-motion"
   metadata={metadata}
   metrics={metrics}
@@ -28,13 +30,55 @@ const metrics = [
     <p>As a Product Designer at Mariana Tek, I had the opportunity to design the company's annual Year in Motion feature, a favorite among our boutique fitness clients and their customers. For the first time at the company, I introduced animations to create a more immersive experience in the mobile app.</p>
   </div>
 
-  <!-- Offset right image -->
-  <div class="content-block-offset-right">
-    <Figure
-      src="/images/yearinmotion_barrys.png"
-      alt="Year in Motion Barry's screens"
-      caption="Intro animation, top instructor stat, and final summary stat screens for Barry's."
-    />
+  <!-- Full width videos grid: every animation, in play order -->
+  <div class="content-block-full">
+    <div class="content-block-videos-grid">
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_intro.webm"
+        alt="Year in Motion intro animation for Barry's"
+        caption="Intro"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_classes.webm"
+        alt="Year in Motion classes completed animation for Barry's"
+        caption="Classes completed"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_minutes.webm"
+        alt="Year in Motion minutes in class animation for Barry's"
+        caption="Minutes in class"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_topinstructors.webm"
+        alt="Year in Motion top instructors animation for Barry's"
+        caption="Top instructors"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_month.webm"
+        alt="Year in Motion most active month animation for Barry's"
+        caption="Most active month"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_daytime.webm"
+        alt="Year in Motion most active day & time animation for Barry's"
+        caption="Most active day & time"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_weekstreak.webm"
+        alt="Year in Motion week streak animation for Barry's"
+        caption="Week streak"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_challenges.webm"
+        alt="Year in Motion recent challenge animation for Barry's"
+        caption="Recent challenge"
+      />
+      <Figure
+        videoSrc="/videos/yearinmotion_anim_outro.webm"
+        alt="Year in Motion outro animation for Barry's"
+        caption="Outro"
+      />
+    </div>
   </div>
 
   <!-- Text block -->
@@ -42,44 +86,13 @@ const metrics = [
     <p>Year in Motion transforms a year of workouts into a story users can see, revisit, and share. Inspired by the delight of annual recap experiences, the goal was to make members feel recognized for their consistency, milestones, and relationship with their studio.</p>
   </div>
 
-  <!-- Two-column layout: small left, large right -->
-  <div class="content-block-2col">
-    <Figure
-      src="/images/yearinmotion_persona-cards.webp"
-      alt="Year in Motion persona cards"
-      caption="Illustrated persona cards are assigned to each user based on the day and time they most often took classes."
-    />
-  </div>
-
-  <!-- Text block -->
-  <div class="content-block-text">
-    <p>To make the experience feel more immersive, I introduced motion as a core part of the storytelling. Animated transitions, paced stat reveals, and bold visual moments helped the recap feel less like a report and more like a celebration of progress.</p>
-  </div>
-
-  <!-- Full width videos grid -->
+  <!-- Full width summary mockup -->
   <div class="content-block-full">
-    <div class="content-block-videos-grid">
-      <Figure
-        videoSrc="/videos/yearinmotion_intro.webm"
-        alt="Year in Motion intro animation"
-        caption="Intro animation"
-      />
-      <Figure
-        videoSrc="/videos/yearinmotion_minutes.webm"
-        alt="Year in Motion minutes stat"
-        caption="Minutes in class animation"
-      />
-      <Figure
-        videoSrc="/videos/yearinmotion_instructors.webm"
-        alt="Year in Motion instructors stat"
-        caption="Top instructors animation"
-      />
-      <Figure
-        videoSrc="/videos/yearinmotion_outro.webm"
-        alt="Year in Motion outro animation"
-        caption="Outro animation"
-      />
-    </div>
+    <Figure
+      src="/images/yearinmotion_summaries.webp"
+      alt="The Year in Motion summary screen for Barry's, Pvolve, Tremble and Spinco, each in its studio's colours and logo with a member's stats and top instructors"
+      caption="The summary screen wraps up the year in one shareable page, styled for each studio."
+    />
   </div>
 
   <!-- Text block -->
@@ -87,17 +100,8 @@ const metrics = [
     <p>The experience needed to accommodate a wide range of personalized stats, milestones, and activity patterns while still feeling visually consistent across many fitness brands. Using After Effects and Lottie, I created a flexible motion system that could dynamically inject customer data and brand elements like colors and logos, making the recap feel native to each studio's app.</p>
   </div>
 
-  <!-- Two-up images at bottom -->
-  <div class="content-block-2up">
-    <Figure
-      src="/images/yearinmotion_spinco.webp"
-      alt="Year in Motion Spinco screens"
-      caption="Spinco's branded year in motion screens."
-    />
-    <Figure
-      src="/images/yearinmotion_tremble.webp"
-      alt="Year in Motion Tremble screens"
-      caption="Tremble's branded year in motion screens."
-    />
+  <!-- Full width white-label stories: tap through the recap, pick a studio to re-skin it -->
+  <div class="content-block-full">
+    <StoriesSwitcher caption="The same animations had to work across 1,500+ brands, each with its own colours, logos and members' stats." />
   </div>
 </CaseStudyLayout>
