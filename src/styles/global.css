@@ -2062,6 +2062,7 @@ html.project-transition .explorations-copy {
 
 .white-label-cities {
   display: flex;
+  margin-top: var(--space-48);
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-8);
@@ -3752,90 +3753,6 @@ html.project-transition .explorations-copy {
   transform: translate(-50%, -50%);
 }
 
-/* First-play hint: the screen dims and two tap rings mark the Back (left third) and Next zones */
-.stories-coach {
-  position: absolute;
-  inset: 0;
-  z-index: 10000;
-  background: rgba(0, 0, 0, 0.4);
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-}
-
-.stories-screen.is-coaching .stories-coach {
-  opacity: 1;
-}
-
-.stories-tap {
-  position: absolute;
-  top: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-12);
-  transform: translate(-50%, -50%);
-  color: #ffffff;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.stories-tap--back {
-  left: 16.667%;
-}
-
-.stories-tap--next {
-  left: 66.667%;
-}
-
-.stories-tap-ring {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-}
-
-/* A fingertip in the ring, and a ripple off it, like a tap */
-.stories-tap-ring::before,
-.stories-tap-ring::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-}
-
-.stories-tap-ring::before {
-  inset: 12px;
-  background: rgba(255, 255, 255, 0.9);
-}
-
-.stories-tap-ring::after {
-  inset: -2px;
-  border: 2px solid #ffffff;
-  opacity: 0;
-}
-
-.stories-screen.is-coaching .stories-tap-ring::after {
-  animation: stories-tap 1.2s cubic-bezier(0.2, 0.6, 0.3, 1) 0.3s 3;
-}
-
-.stories-screen.is-coaching .stories-tap--next .stories-tap-ring::after {
-  animation-delay: 0.9s;
-}
-
-@keyframes stories-tap {
-  from { transform: scale(1); opacity: 0.9; }
-  to { transform: scale(1.8); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stories-screen.is-coaching .stories-tap-ring::after {
-    animation: none;
-  }
-}
-
 /* Desktop: arrow buttons either side of the phone, as on Instagram's web stories */
 .stories-deck {
   position: relative;
@@ -3880,7 +3797,7 @@ html.project-transition .explorations-copy {
   height: calc(28px * var(--logo-scale, 1));
 }
 
-.stories.is-cycling .white-label-city[aria-pressed='true'] .white-label-progress {
+.stories .white-label-city[aria-pressed='true'] .white-label-progress {
   opacity: 1;
 }
 
@@ -3889,7 +3806,7 @@ html.project-transition .explorations-copy {
     width: 250px;
   }
 
-  /* No room beside the phone: the tap hint carries it */
+  /* No room beside the phone: tap the screen instead */
   .stories-step {
     display: none;
   }
@@ -3900,7 +3817,7 @@ html.project-transition .explorations-copy {
     justify-content: flex-start;
     gap: var(--space-4);
     align-self: stretch;
-    margin: 0 calc(-1 * var(--space-16));
+    margin-inline: calc(-1 * var(--space-16));
     padding: var(--space-4) var(--space-16);
     overflow-x: auto;
     scroll-snap-type: x proximity;
